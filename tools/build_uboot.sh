@@ -28,6 +28,9 @@
 # compiler version gives another checksum, which is no error.
 # About a minute, plus the download on the first run.
 set -euo pipefail
+# Debian keeps /usr/sbin and /sbin out of a normal user's PATH (Ubuntu and
+# Mint put them in): depmod, sgdisk, mkfs.vfat, mkfs.ext4 ... live there.
+PATH="$PATH:/usr/sbin:/sbin"
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SRC="$REPO/build/src"
@@ -86,8 +89,16 @@ export SOURCE_DATE_EPOCH
 SOURCE_DATE_EPOCH=$(git -C "$UB" log -1 --format=%ct)
 cp "$REPO/u-boot/p25t-u-boot.config" "$UB/.config"
 make -C "$UB" -s CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
-cmp -s "$REPO/u-boot/p25t-u-boot.config" "$UB/.config" \
-    || echo "note: olddefconfig changed the config (diff $REPO/u-boot/p25t-u-boot.config $UB/.config)"
+if ! cmp -s "$REPO/u-boot/p25t-u-boot.config" "$UB/.config"; then
+    # another gcc version changes only two lines: the "# Compiler:" comment
+    # and CONFIG_GCC_VERSION; anything else is worth a look
+    nocc() { grep -v -e '^# Compiler:' -e '^CONFIG_GCC_VERSION=' "$1"; }
+    if cmp -s <(nocc "$REPO/u-boot/p25t-u-boot.config") <(nocc "$UB/.config"); then
+        echo "note: only the compiler lines of the config differ (another gcc version)"
+    else
+        echo "note: olddefconfig changed the config (diff $REPO/u-boot/p25t-u-boot.config $UB/.config)"
+    fi
+fi
 make -C "$UB" -s CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" u-boot.bin u-boot.dtb tools
 strings "$UB/u-boot.bin" | grep -m1 'U-Boot 20.*(' || true
 

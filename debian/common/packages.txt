@@ -32,7 +32,6 @@ openssh-server          # log in from another computer (ssh)
 avahi-daemon            # <host>.local names on the local network
 libnss-mdns             # find other computers' .local names
 curl                    # download from the web
-wget                    # download from the web
 # Bluetooth, sound, volume keys
 bluez                   # Bluetooth (bluetoothctl)
 alsa-utils              # sound tools (alsamixer, aplay, amixer)
@@ -59,7 +58,7 @@ util-linux-extra        # more system tools (hwclock, ...)
 bash-completion         # Tab completion in bash
 less                    # page through text
 nano                    # simple text editor
-vim-tiny                # vi text editor
+vim                     # Vim text editor (full; was vim-tiny)
 micro                   # text editor with familiar keys (Ctrl+S, Ctrl+Q)
 mc                      # Midnight Commander, file manager in the console
 htop                    # running programs, CPU and memory

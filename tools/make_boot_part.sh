@@ -34,6 +34,9 @@
 #
 # Packages: gdisk dosfstools (image); util-linux parted (write)
 set -euo pipefail
+# Debian keeps /usr/sbin and /sbin out of a normal user's PATH (Ubuntu and
+# Mint put them in): depmod, sgdisk, mkfs.vfat, mkfs.ext4 ... live there.
+PATH="$PATH:/usr/sbin:/sbin"
 umask 022
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)

@@ -30,8 +30,12 @@
 # under_test.txt and discarded.txt are never installed.
 #
 # Needs: tools/pack_kernel.sh done; 6 GB free; the packages
-#   mmdebstrap qemu-user-static binfmt-support debian-archive-keyring gpg curl
+#   mmdebstrap arch-test qemu-user-static binfmt-support debian-archive-keyring
+#   gpg curl (arch-test is only Recommended by mmdebstrap, but needed)
 set -euo pipefail
+# Debian keeps /usr/sbin and /sbin out of a normal user's PATH (Ubuntu and
+# Mint put them in): depmod, sgdisk, mkfs.vfat, mkfs.ext4 ... live there.
+PATH="$PATH:/usr/sbin:/sbin"
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 D="$REPO/debian"
@@ -77,10 +81,10 @@ done
 ( cd "$KP" && sha256sum -c --quiet files.sha256 ) || die "the files in $KP do not match files.sha256"
 REL=$(cat "$KP/release.txt")
 missing=""
-for t in mmdebstrap gpg curl update-binfmts; do command -v "$t" > /dev/null || missing="$missing $t"; done
+for t in mmdebstrap arch-test gpg curl update-binfmts; do command -v "$t" > /dev/null || missing="$missing $t"; done
 [ -f /usr/share/keyrings/debian-archive-keyring.gpg ] || missing="$missing debian-archive-keyring"
 [ -z "$missing" ] || die "missing:$missing
-  sudo apt install mmdebstrap qemu-user-static binfmt-support debian-archive-keyring gpg curl"
+  sudo apt install mmdebstrap arch-test qemu-user-static binfmt-support debian-archive-keyring gpg curl"
 [ -e /proc/sys/fs/binfmt_misc/qemu-aarch64 ] || update-binfmts --enable qemu-aarch64 > /dev/null 2>&1 || true
 [ -e /proc/sys/fs/binfmt_misc/qemu-aarch64 ] || die "arm64 emulation (binfmt qemu-aarch64) is not active - is qemu-user-static installed?"
 mkdir -p "$REPO/build"
@@ -206,6 +210,9 @@ case "$GO" in y|Y|yes) ;; *) die "nothing done" ;; esac
 say "3/9 Debian signing keys"
 KEYS=$(mktemp -d)
 trap 'rm -rf "$KEYS"' EXIT
+# apt 3 (Debian 13) checks the signatures as the user _apt, which cannot
+# enter mktemp's private (700) folder: "no keyring is specified".
+chmod 755 "$KEYS"
 cp /usr/share/keyrings/debian-archive-keyring.gpg "$KEYS/"
 # a PC with an older keyring (Ubuntu, Mint) may lack the Debian 13 keys
 for k in archive-key-13 archive-key-13-security release-13; do

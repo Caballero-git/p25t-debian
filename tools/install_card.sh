@@ -27,6 +27,9 @@
 # A card that holds a Debian already: it says which (host name) and
 # replaces it after the same confirmation.
 set -euo pipefail
+# Debian keeps /usr/sbin and /sbin out of a normal user's PATH (Ubuntu and
+# Mint put them in): depmod, sgdisk, mkfs.vfat, mkfs.ext4 ... live there.
+PATH="$PATH:/usr/sbin:/sbin"
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 KP="$REPO/build/kernel-pack"

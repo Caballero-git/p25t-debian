@@ -20,6 +20,9 @@
 #         build/kernel/firmware-staging/lib/firmware/aic8800_fw/SDIO/aic8800/
 # About a minute (the first run also downloads the source).
 set -euo pipefail
+# Debian keeps /usr/sbin and /sbin out of a normal user's PATH (Ubuntu and
+# Mint put them in): depmod, sgdisk, mkfs.vfat, mkfs.ext4 ... live there.
+PATH="$PATH:/usr/sbin:/sbin"
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 WORK=$(dirname "$REPO")

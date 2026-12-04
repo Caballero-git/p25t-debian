@@ -65,6 +65,18 @@ id "$U" > /dev/null 2>&1 || useradd -m -s /bin/bash -G sudo,adm,video,render,inp
 passwd -l root > /dev/null
 H=$(getent passwd "$U" | cut -d: -f6)
 
+echo "--- PATH: /usr/sbin and /sbin for every user (iw, i2cdetect, ...)"
+# Debian keeps them out of a normal user's PATH; on a one-user tablet the
+# card's own tools (iw, i2cdetect, ...) should run by name.
+cat > /etc/profile.d/p25t-sbin.sh <<'EOT'
+# Teclast P25T card (debian/common/setup.sh): /usr/sbin and /sbin in every
+# user's PATH, so the card's tools (iw, i2cdetect, ...) run by name.
+case ":$PATH:" in
+    *:/usr/sbin:*) ;;
+    *) PATH="$PATH:/usr/sbin:/sbin" ;;
+esac
+EOT
+
 echo "--- time zone: $P25T_TZ"
 ln -sf "/usr/share/zoneinfo/$P25T_TZ" /etc/localtime
 echo "$P25T_TZ" > /etc/timezone

@@ -30,6 +30,9 @@
 # which is no error.
 # About a minute, plus the download on the first run.
 set -euo pipefail
+# Debian keeps /usr/sbin and /sbin out of a normal user's PATH (Ubuntu and
+# Mint put them in): depmod, sgdisk, mkfs.vfat, mkfs.ext4 ... live there.
+PATH="$PATH:/usr/sbin:/sbin"
 umask 022                       # the same file modes for every user
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -57,8 +60,11 @@ missing=""
 for t in make gcc cpio curl bzip2 gzip aarch64-linux-gnu-gcc; do
     command -v "$t" > /dev/null || missing="$missing $t"
 done
+# busybox is linked static: it needs the arm64 C library (on Ubuntu and
+# Mint it comes as a Recommends of the cross compiler, on Debian it is not)
+[ -f /usr/aarch64-linux-gnu/lib/libc.a ] || missing="$missing libc6-dev-arm64-cross"
 [ -z "$missing" ] || die "missing:$missing
-  sudo apt install build-essential gcc-aarch64-linux-gnu cpio curl bzip2"
+  sudo apt install build-essential gcc-aarch64-linux-gnu libc6-dev-arm64-cross cpio curl bzip2"
 [ -f "$REPO/initramfs/init" ] || die "$REPO/initramfs/init missing"
 echo "OK"
 
