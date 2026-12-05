@@ -6,9 +6,17 @@
 #
 # 2026-10-24: zathura and qutebrowser work well; mpv plays MP3 at 320
 # kbit/s and 720p video smoothly.
+# 2026-12-05 (new card): grim (Print key), slurp, wl-clipboard and
+# wf-recorder work well. wf-recorder records the panel's own (portrait)
+# orientation: turn the video with an ffmpeg filter, e.g. -F transpose=2
+# for the position tested.
 zathura                 # PDF viewer (keys like vi; config in ~/.config/zathura)
 zathura-pdf-poppler     # zathura's PDF support
 qutebrowser             # web browser driven by the keyboard (Qt 6)
 qt6-wayland             # lets Qt 6 programs run under sway (needed by qutebrowser)
 qt6-svg-plugins         # SVG icons in Qt 6 programs
 mpv                     # video and music player
+grim                    # screenshot (Print key, Debian's sway binding)
+wl-clipboard            # clipboard from the command line (wl-copy, wl-paste)
+slurp                   # select a screen area (for grim: grim -g "$(slurp)")
+wf-recorder             # screen recording

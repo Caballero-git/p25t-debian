@@ -1,0 +1,7 @@
+# debian/common/alternatives.txt - programs that work well on the tablet
+# but are not needed: the cards use another program for the same job.
+# Never installed by the build. Install one by hand if you prefer it:
+#     sudo apt install <PACKAGE>
+# Format: <PACKAGE>  # <what it is> - <date>: <result> (instead: <program used>)
+#
+alsaplayer-text         # music player in the console - 2026-12-05: works, but looks unmaintained (instead: moc, command mocp)

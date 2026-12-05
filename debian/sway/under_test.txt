@@ -14,10 +14,6 @@ sqlitebrowser           # SQLite databases, graphical
 # Touch
 wvkbd                   # on-screen keyboard (not set up yet)
 lisgd                   # touch gestures from the screen edges (not set up yet)
-# Screenshots and clipboard
-grim                    # screenshot
-slurp                   # select a screen area (for grim)
-wl-clipboard            # clipboard from the command line (wl-copy, wl-paste)
 # GPU check and benchmark
 mesa-utils              # GPU information (eglinfo)
 glmark2-es2-wayland     # GPU benchmark

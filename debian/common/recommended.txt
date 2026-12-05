@@ -22,6 +22,7 @@ tmux                    # several shells in one console, sessions that survive
 ncdu                    # disk usage, interactive
 tree                    # folders as a tree
 ytree                   # file manager, tree view
+ranger                  # file manager with previews, keys like vi (2026-12-05)
 bat                     # cat with colours (command: batcat)
 btop                    # running programs, CPU, memory, disks
 strace                  # trace a program's system calls
@@ -35,6 +36,8 @@ upower                  # power and battery information
 lm-sensors              # temperatures (sensors)
 gpiod                   # GPIO tools (gpioinfo, gpioget)
 device-tree-compiler    # dtc: device tree compiler
-# Sync, music
+# Sync, music, files over Bluetooth
 syncthing               # keep folders in sync with other devices
-alsaplayer-text         # music player in the console
+bluez-obexd             # send and receive files over Bluetooth (2026-12-05; pair the phone while obexd runs)
+moc                     # music player in the console, two panels; command mocp (2026-12-05)
+moc-ffmpeg-plugin       # more audio formats for moc
