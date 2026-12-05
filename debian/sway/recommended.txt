@@ -1,9 +1,11 @@
-# debian/sway/tested.txt - optional programs for the sway desktop, proven
-# to work on the tablet. tools/build_debian.sh asks whether to install
-# them too. Move a line to packages.txt to make it part of every sway card.
+# debian/sway/recommended.txt - recommended programs for the sway
+# desktop, proven on the tablet: with minimal.txt they make a fully
+# working desktop. tools/build_debian.sh asks whether to install them
+# (default: yes). Move a line to minimal.txt to make it part of every sway
+# card.
 #
 # 2026-10-24: zathura and qutebrowser work well; mpv plays MP3 at 320
-# kbit/s and 720p video smoothly. Candidates for packages.txt.
+# kbit/s and 720p video smoothly.
 zathura                 # PDF viewer (keys like vi; config in ~/.config/zathura)
 zathura-pdf-poppler     # zathura's PDF support
 qutebrowser             # web browser driven by the keyboard (Qt 6)

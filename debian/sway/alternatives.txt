@@ -1,0 +1,8 @@
+# debian/sway/alternatives.txt - programs that work well under sway on the
+# tablet but are not needed: the cards use another program for the same
+# job. Never installed by the build. Install one by hand if you prefer it:
+#     sudo apt install <PACKAGE>
+# Format: <PACKAGE>  # <what it is> - <date>: <result> (instead: <program used>)
+#
+foliate                 # EPUB reader (GTK4, WebKit) - 2026-10-27: fast, works well (instead: Emacs with nov.el, package elpa-nov)
+luakit                  # web browser driven by the keyboard (WebKitGTK) - 2026-10-27: works well (instead: qutebrowser)

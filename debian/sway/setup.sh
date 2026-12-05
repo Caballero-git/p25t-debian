@@ -47,9 +47,9 @@ echo "--- sway: keyboard from /etc/default/keyboard"
 cat "$H/.config/sway/keyboard"
 chown -R "$U:$U" "$H/.config"
 
-echo "--- xdg-open defaults for the optional programs that are installed"
+echo "--- xdg-open defaults for the recommended programs that are installed"
 # ~/.config/mimeapps.list lists imv (always installed); the programs of
-# tested.txt get their lines only when the build installed them.
+# recommended.txt get their lines only when the build installed them.
 M=$H/.config/mimeapps.list
 add_default() {   # add_default <file.desktop> <mime type>...
     local app=$1; shift

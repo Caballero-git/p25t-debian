@@ -1,6 +1,6 @@
-# debian/common/packages.txt - installed on every card, whatever the
-# desktop. Only what is needed and proven on the tablet. One package per
-# line, then "#" and what it is. Installed without Recommends.
+# debian/common/minimal.txt - the minimal system, installed on every card,
+# whatever the desktop. Only what is needed and proven on the tablet. One
+# package per line, then "#" and what it is. Installed without Recommends.
 #
 # Base system
 systemd-sysv            # systemd as the init system

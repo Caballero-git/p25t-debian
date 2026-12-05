@@ -1,6 +1,7 @@
 # debian/sway/under_test.txt - programs being tried under sway, not
 # installed by the build. Try one with: sudo apt install <PACKAGE>
-# When it works well: move it to tested.txt (or packages.txt). When it
+# When it works well: move it to recommended.txt (or minimal.txt), or to
+# alternatives.txt if it works but another program does the job. When it
 # does not: move it to discarded.txt with the reason.
 #
 # Web browsers

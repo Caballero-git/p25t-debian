@@ -1,0 +1,4 @@
+# debian/console/minimal.txt - the minimal console desktop (text only), on
+# top of debian/common/minimal.txt.
+#
+consolation             # mouse and touch on the text console: select and paste text

@@ -1,6 +1,7 @@
-# debian/common/tested.txt - optional programs, proven to work on the
-# tablet. tools/build_debian.sh asks whether to install them too. Move a
-# line to packages.txt to make it part of every card.
+# debian/common/recommended.txt - recommended programs, proven on the
+# tablet: with minimal.txt they make a fully working system.
+# tools/build_debian.sh asks whether to install them (default: yes). Move
+# a line to minimal.txt to make it part of every card.
 #
 # Editors
 emacs-nox               # Emacs text editor, console version

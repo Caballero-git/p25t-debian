@@ -1,5 +1,5 @@
-# debian/sway/packages.txt - the sway desktop, on top of
-# debian/common/packages.txt. Only what is needed and proven on the tablet.
+# debian/sway/minimal.txt - the minimal sway desktop, on top of
+# debian/common/minimal.txt. Only what is needed and proven on the tablet.
 #
 sway                    # the desktop: tiling Wayland compositor
 swaybg                  # wallpaper

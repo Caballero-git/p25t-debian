@@ -8,7 +8,7 @@
 #     bash <WORK>/p25t-debian/tools/build_debian.sh            lists the desktops
 #
 # <DESKTOP> is a folder in debian/ other than common: "sway" (graphical) or
-# "console" (text only). A desktop is debian/<DESKTOP>/ with packages.txt,
+# "console" (text only). A desktop is debian/<DESKTOP>/ with minimal.txt,
 # setup.sh and, if it needs one, config/ - copy a folder to add another.
 #
 # Run it as your normal user; it asks for sudo itself. First it asks its
@@ -17,17 +17,18 @@
 #   - Wi-Fi network and password (optional: leave the name empty)
 #   - an SSH public key for logins from the PC (optional)
 #   - time zone, language and keyboard: the PC's values, or others
-#   - whether to add the optional programs of debian/*/tested.txt
+#   - whether to add the recommended programs of debian/*/recommended.txt
 # The passwords are written only into the new system (the user's password
 # as a hash, the Wi-Fi password as the hash wpa_passphrase makes); the
 # answers file and the log never contain them.
 #
 # What goes in:
-#   debian/common/packages.txt + debian/<DESKTOP>/packages.txt (+ the two
-#   tested.txt lists, if wanted), without Recommends, from deb.debian.org;
+#   debian/common/minimal.txt + debian/<DESKTOP>/minimal.txt (+ the two
+#   recommended.txt lists, if wanted), without Recommends, from
+#   deb.debian.org;
 #   the kernel modules and Wi-Fi firmware of build/kernel-pack/;
 #   debian/common/setup.sh, then debian/<DESKTOP>/setup.sh, run inside it.
-# under_test.txt and discarded.txt are never installed.
+# under_test.txt, alternatives.txt and discarded.txt are never installed.
 #
 # Needs: tools/pack_kernel.sh done; 6 GB free; the packages
 #   mmdebstrap arch-test qemu-user-static binfmt-support debian-archive-keyring
@@ -46,7 +47,7 @@ COMPONENTS="main contrib non-free non-free-firmware"
 die() { echo; echo "STOPPED: $*" >&2; exit 1; }
 say() { echo; echo "=== $*"; }
 pkglist() { cat "$@" | sed 's/#.*//' | tr -s ' \t' '\n' | grep -v '^$' | paste -sd, ; }
-desktops() { for d in "$D"/*/; do d=$(basename "$d"); [ "$d" != common ] && [ -f "$D/$d/packages.txt" ] && echo "$d"; done; }
+desktops() { for d in "$D"/*/; do d=$(basename "$d"); [ "$d" != common ] && [ -f "$D/$d/minimal.txt" ] && echo "$d"; done; }
 
 DESKTOP="${1:-}"
 if [ -z "$DESKTOP" ]; then
@@ -71,9 +72,9 @@ LOG="$REPO/build/rootfs-$DESKTOP-build-log.txt"
 
 say "1/9 Checks ($DESKTOP)"
 [ "$(uname -m)" = x86_64 ] || die "this script expects an x86-64 PC"
-[ -f "$D/$DESKTOP/packages.txt" ] && [ -f "$D/$DESKTOP/setup.sh" ] \
-    || die "no desktop '$DESKTOP' (debian/$DESKTOP/packages.txt and setup.sh); desktops: $(desktops | paste -sd' ')"
-for f in packages.txt setup.sh files/61-p25t-sensor.hwdb files/asound.state files/cam-snap.sh files/raw2png.py files/set-dtb.sh; do
+[ -f "$D/$DESKTOP/minimal.txt" ] && [ -f "$D/$DESKTOP/setup.sh" ] \
+    || die "no desktop '$DESKTOP' (debian/$DESKTOP/minimal.txt and setup.sh); desktops: $(desktops | paste -sd' ')"
+for f in minimal.txt setup.sh files/61-p25t-sensor.hwdb files/asound.state files/cam-snap.sh files/raw2png.py files/set-dtb.sh; do
     [ -f "$D/common/$f" ] || die "debian/common/$f missing"
 done
 [ ! -e "$R" ] || die "$R exists (an earlier build). Remove it first with:  sudo rm -rf $R"
@@ -178,18 +179,19 @@ case "$KEEP" in
         ;;
 esac
 echo
-TESTED=""
-TFILES=()
-for f in "$D/common/tested.txt" "$D/$DESKTOP/tested.txt"; do [ -f "$f" ] && TFILES+=("$f"); done
-if [ "${#TFILES[@]}" -gt 0 ] && [ -n "$(pkglist "${TFILES[@]}")" ]; then
-    echo "Optional programs, proven on the tablet (debian/common/tested.txt, debian/$DESKTOP/tested.txt):"
-    pkglist "${TFILES[@]}" | tr ',' ' ' | fold -s -w 72 | sed 's/^/  /'
-    ask WANT "install them too? (y/n)" "n"
-    case "$WANT" in y|Y|yes) TESTED=$(pkglist "${TFILES[@]}") ;; esac
+RECOMMENDED=""
+RFILES=()
+for f in "$D/common/recommended.txt" "$D/$DESKTOP/recommended.txt"; do [ -f "$f" ] && RFILES+=("$f"); done
+if [ "${#RFILES[@]}" -gt 0 ] && [ -n "$(pkglist "${RFILES[@]}")" ]; then
+    echo "Recommended programs, proven on the tablet (debian/common/recommended.txt,"
+    echo "debian/$DESKTOP/recommended.txt); without them the card is the minimal system:"
+    pkglist "${RFILES[@]}" | tr ',' ' ' | fold -s -w 72 | sed 's/^/  /'
+    ask WANT "install them too? (y/n)" "y"
+    case "$WANT" in y|Y|yes) RECOMMENDED=$(pkglist "${RFILES[@]}") ;; esac
 fi
 
-PKGS=$(pkglist "$D/common/packages.txt" "$D/$DESKTOP/packages.txt")
-[ -z "$TESTED" ] || PKGS="$PKGS,$TESTED"
+PKGS=$(pkglist "$D/common/minimal.txt" "$D/$DESKTOP/minimal.txt")
+[ -z "$RECOMMENDED" ] || PKGS="$PKGS,$RECOMMENDED"
 NPKG=$(echo "$PKGS" | tr ',' '\n' | wc -l)
 echo
 echo "Summary:"
@@ -200,7 +202,7 @@ if [ -n "$WSSID" ]; then echo "  Wi-Fi       $WSSID (password set)"; else echo "
 echo "  SSH key     ${SSHKEY:-none}"
 echo "  time zone   $TZONE;  language $TLANG"
 echo "  keyboard    $KLAYOUT  variant '$KVARIANT'  options '$KOPTIONS'"
-echo "  packages    $NPKG listed$([ -n "$TESTED" ] && echo ", with the tested optional programs")"
+echo "  packages    $NPKG listed$([ -n "$RECOMMENDED" ] && echo ", with the recommended programs" || echo " (minimal system)")"
 echo "  kernel      $REL"
 echo "  into        $R"
 ask GO "build now? (y/n)" "n"
@@ -305,7 +307,7 @@ N=$(chroot "$R" dpkg-query -W -f='${Package}\n' | wc -l)
     echo "Wi-Fi: $([ -n "$WSSID" ] && echo configured || echo none)"
     echo "SSH key: $([ -n "$SSHKEY" ] && echo yes || echo no)"
     echo "time zone: $TZONE, language: $TLANG, keyboard: $KLAYOUT"
-    echo "tested optional programs: $([ -n "$TESTED" ] && echo yes || echo no)"
+    echo "recommended programs: $([ -n "$RECOMMENDED" ] && echo yes || echo "no (minimal system)")"
     echo "kernel modules: $REL"
     echo "packages installed: $N"
     echo "size: $(du -sh "$R" | cut -f1)"

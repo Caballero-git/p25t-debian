@@ -1,0 +1,5 @@
+# debian/console/recommended.txt - recommended programs for the console
+# desktop, proven on the tablet: with minimal.txt they make a fully
+# working system. tools/build_debian.sh asks whether to install them
+# (default: yes). Move a line to minimal.txt to make it part of every
+# console card.

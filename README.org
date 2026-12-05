@@ -141,8 +141,9 @@ script explains itself in its header.
    - an SSH public key for logins from the PC (optional);
    - time zone, language and keyboard: it prints the PC's values and
      asks whether to use them, or asks for each;
-   - whether to add the optional programs of =tested.txt= (see "Programs"
-     below).
+   - whether to add the recommended programs of =recommended.txt= (see
+     "Programs" below): Enter or "y" gives a fully working system, "n"
+     the minimal one.
    It shows a summary and builds only after a "y". Debian 13 (trixie)
    arm64 comes from =deb.debian.org=, without Recommends, into
    =build/rootfs-<DESKTOP>/=, with the kernel modules and Wi-Fi firmware
@@ -198,22 +199,24 @@ Being added: what to check after the first boot, and what to do if the
 tablet does not start.
 
 * Programs
-Each folder of =debian/= has four lists, one package per line followed
-by what it is (e.g. =zathura  # PDF viewer=):
-| List             | Installed?                     | What                               |
-|------------------+--------------------------------+------------------------------------|
-| =packages.txt=   | always                         | needed, and proven on the tablet   |
-| =tested.txt=     | if you answer "y"              | optional, proven on the tablet     |
-| =under_test.txt= | no; =sudo apt install= by hand | being tried                        |
-| =discarded.txt=  | no                             | tried and dropped, with the reason |
+Each folder of =debian/= has its lists, one package per line followed by
+what it is (e.g. =zathura  # PDF viewer=), in layers:
+| List               | Installed?                      | What                                         |
+|--------------------+---------------------------------+----------------------------------------------|
+| =minimal.txt=      | always                          | the minimal system, proven on the tablet     |
+| =recommended.txt=  | if you answer "y" (the default) | with minimal.txt a fully working system      |
+| =under_test.txt=   | no; =sudo apt install= by hand  | being tried on the tablet                    |
+| =alternatives.txt= | no; =sudo apt install= by hand  | works well, but another program does the job |
+| =discarded.txt=    | no                              | tried and dropped, with the reason           |
 =debian/common/= goes on every card; =debian/sway/= or =debian/console/=
-adds the desktop. A program moves from =under_test.txt= to =tested.txt=
-(or =packages.txt=) once it works well, or to =discarded.txt= with the
-reason. The cards install without Recommends: a program that needs one of
-its Recommends gets it listed next to it (qutebrowser: =qt6-wayland=). On
-a sway card the build also makes the installed optional programs the
-defaults for =xdg-open= (PDF: zathura, web: qutebrowser, music and video:
-mpv).
+adds the desktop. A program moves from =under_test.txt= to
+=recommended.txt= (or =minimal.txt=) once it works well, to
+=alternatives.txt= if it works but another program is chosen for the same
+job (the line names it), or to =discarded.txt= with the reason. The cards
+install without Recommends: a program that needs one of its Recommends
+gets it listed next to it (qutebrowser: =qt6-wayland=). On a sway card the
+build also makes the installed recommended programs the defaults for
+=xdg-open= (PDF: zathura, web: qutebrowser, music and video: mpv).
 
 To add another desktop, copy =debian/sway/= to =debian/<NAME>/= and
 change its lists, =setup.sh= (run inside the new system after
