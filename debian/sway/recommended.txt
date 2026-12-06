@@ -10,6 +10,8 @@
 # wf-recorder work well. wf-recorder records the panel's own (portrait)
 # orientation: turn the video with an ffmpeg filter, e.g. -F transpose=2
 # for the position tested.
+# 2026-12-06: mako + notify-send: normal, urgent, tap, Super+n and
+# Super+Shift+n work; mako starts with sway.
 zathura                 # PDF viewer (keys like vi; config in ~/.config/zathura)
 zathura-pdf-poppler     # zathura's PDF support
 qutebrowser             # web browser driven by the keyboard (Qt 6)
@@ -20,3 +22,5 @@ grim                    # screenshot (Print key, Debian's sway binding)
 wl-clipboard            # clipboard from the command line (wl-copy, wl-paste)
 slurp                   # select a screen area (for grim: grim -g "$(slurp)")
 wf-recorder             # screen recording
+mako-notifier           # notifications on screen (Super+n / Super+Shift+n close them; a tap too)
+libnotify-bin           # notify-send: send a notification from a script or the shell

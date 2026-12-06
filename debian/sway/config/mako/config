@@ -1,0 +1,22 @@
+# P25T mako config (notifications) - repo: debian/sway/config/mako/config
+# Installed as ~/.config/mako/config by the card build (debian/sway/setup.sh).
+# Taken from the author's desktop (top right, 5 s, urgent stays) with the
+# tablet's font and the "dim" colours of foot and fuzzel. Options: man 5 mako
+font=Terminus 13.5
+background-color=#1c1c1c
+text-color=#b0b0b0
+border-color=#5c5c5c
+border-size=1
+width=400
+padding=8
+margin=10
+anchor=top-right
+# close by itself after 5 s (mako's default 0 = stays until dismissed)
+default-timeout=5000
+# a tap on a notification closes it (mako's default too, written to be clear)
+on-touch=dismiss
+
+# urgent messages stay until dismissed, with a red border
+[urgency=high]
+border-color=#c86464
+default-timeout=0

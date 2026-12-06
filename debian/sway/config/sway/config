@@ -30,6 +30,13 @@ workspace_layout tabbed
 # on this card (no Recommends).
 bindsym --no-warn $mod+d exec fuzzel
 
+# Notifications: mako shows them (~/.config/mako/config; a tap closes one).
+# Super+n closes the newest, Super+Shift+n closes all. exec: starts with
+# sway, not on a reload.
+exec mako
+bindsym $mod+n exec makoctl dismiss
+bindsym $mod+Shift+n exec makoctl dismiss --all
+
 # Auto-rotation from the accelerometer. exec_always runs
 # it again on every reload; the script stops its older copy itself.
 exec_always ~/.config/sway/autorotate.sh run

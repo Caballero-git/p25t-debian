@@ -6,7 +6,8 @@
 # Input in /root/p25t-build/: answers (P25T_USER, ...) and sway/config/,
 # this folder's config/, which becomes the user's ~/.config: sway (config,
 # bar, rotation, brightness, power key and idle, autostart), foot, fuzzel,
-# GTK dark theme, zathura, mimeapps.list (xdg-open defaults).
+# GTK dark theme, zathura, mako (notifications), mc and ranger (Enter opens
+# files with xdg-open in sway), mimeapps.list (xdg-open defaults).
 #
 # sway starts after the login on tty1 (~/.config/sway/autostart.sh, read
 # by ~/.profile): tty2-6 and ssh stay text consoles; ~/.no-sway or a key
@@ -60,10 +61,12 @@ add_default() {   # add_default <file.desktop> <mime type>...
     echo "$app: $*"
 }
 add_default org.pwmt.zathura-pdf-poppler.desktop application/pdf
+add_default org.pwmt.zathura-djvu.desktop image/vnd.djvu image/x-djvu
+add_default emacs.desktop application/epub+zip
 add_default org.qutebrowser.qutebrowser.desktop text/html application/xhtml+xml \
     x-scheme-handler/http x-scheme-handler/https
-add_default mpv.desktop audio/mpeg audio/flac audio/ogg audio/x-wav audio/mp4 \
-    video/mp4 video/x-matroska video/webm
+add_default mpv.desktop audio/mpeg audio/flac audio/x-flac audio/ogg audio/x-wav \
+    audio/mp4 audio/x-mpegurl video/mp4 video/x-matroska video/webm
 chown "$U:$U" "$M"
 
 echo "--- sway starts after the login on tty1"
