@@ -3,9 +3,11 @@
 # tools/build_debian.sh asks whether to install them (default: yes). Move
 # a line to minimal.txt to make it part of every card.
 #
-# Editors
-emacs-nox               # Emacs text editor, console version
+# Editors. Emacs itself is in each desktop's list: emacs-pgtk (sway),
+# emacs-nox (console).
 emacs-common-non-dfsg   # Emacs manuals (C-h i)
+elpa-nov                # Emacs: EPUB reader (nov.el; 2026-12-06)
+elpa-olivetti           # Emacs: centred text column, for reading (2026-12-06)
 elpa-csv-mode           # Emacs: CSV files
 elpa-htmlize            # Emacs: export with syntax colours
 # Python development
@@ -29,6 +31,7 @@ strace                  # trace a program's system calls
 sqlite3                 # SQLite database shell
 aptitude                # package manager, text menus
 dialog                  # dialog boxes for shell scripts
+moreutils               # vidir: rename files in the editor; ranger's :bulkrename uses it (2026-12-06)
 command-not-found       # suggests the package for an unknown command
 # Hardware information and development
 acpi                    # battery state

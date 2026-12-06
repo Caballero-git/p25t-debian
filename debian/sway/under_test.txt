@@ -7,8 +7,9 @@
 # Web browsers
 firefox-esr             # Firefox web browser (heavy for the tablet)
 epiphany-browser        # GNOME Web browser
-fonts-liberation2       # fonts for web pages
 librsvg2-common         # SVG icons in GTK programs
+# Documents
+zathura-djvu            # zathura's DjVu support (installed 2026-12-06; no DjVu file tried yet)
 # Databases
 sqlitebrowser           # SQLite databases, graphical
 # Touch

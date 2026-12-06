@@ -77,6 +77,16 @@ case ":$PATH:" in
 esac
 EOT
 
+echo "--- EDITOR: micro for every user (ranger, mc, crontab -e, ...)"
+# Programs that call an editor read $EDITOR; Debian sets none. micro is the
+# card's editor (minimal.txt). A user can set their own in ~/.profile.
+cat > /etc/profile.d/p25t-editor.sh <<'EOT'
+# Teclast P25T card (debian/common/setup.sh): the editor programs call
+# (ranger, mc, crontab -e, git, ...), unless the user has set one.
+: "${EDITOR:=micro}"
+export EDITOR
+EOT
+
 echo "--- time zone: $P25T_TZ"
 ln -sf "/usr/share/zoneinfo/$P25T_TZ" /etc/localtime
 echo "$P25T_TZ" > /etc/timezone
