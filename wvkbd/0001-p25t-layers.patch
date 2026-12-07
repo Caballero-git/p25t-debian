@@ -1,0 +1,38 @@
+--- a/layout.mobintl.h
++++ b/layout.mobintl.h
+@@ -64,6 +64,8 @@
+ 	ComposeCyrChe,
+ 	ComposeCyrG,
+ 	ComposeCyrK,
++	P25t,
++	P25tFn,
+ 	Index,
+ 	NumLayouts,
+ };
+@@ -81,7 +83,8 @@
+   keys_compose_cyr_i[], keys_compose_cyr_j[], keys_compose_cyr_e[],
+   keys_compose_cyr_u[], keys_compose_cyr_l[], keys_compose_cyr_n[],
+   keys_compose_cyr_tse[], keys_compose_cyr_che[], keys_compose_cyr_g[],
+-  keys_compose_cyr_k[], keys_dialer[], keys_index[];
++  keys_compose_cyr_k[], keys_dialer[], keys_index[],
++  keys_p25t[], keys_p25t_fn[];
+ 
+ static struct layout layouts[NumLayouts] = {
+   [Full] = {keys_full, "latin", "full", true}, // second parameter is the keymap name
+@@ -141,6 +144,9 @@
+   [ComposeCyrG] = {keys_compose_cyr_g, "cyrillic"},
+   [ComposeCyrK] = {keys_compose_cyr_k, "cyrillic"},
+ 
++  [P25t] = {keys_p25t, "latin", "p25t", true},
++  [P25tFn] = {keys_p25t_fn, "latin", "p25tfn", false},
++
+   [Index] = {keys_index,"latin","index", false},
+ };
+ 
+@@ -1713,3 +1719,6 @@
+   {"", "", 8, Pad},
+   {"", "", 0.0, Last},
+ };
++
++/* P25T: the layers p25t and p25tfn */
++#include "p25t-layers.h"

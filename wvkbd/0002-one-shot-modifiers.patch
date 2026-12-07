@@ -1,0 +1,17 @@
+--- a/keyboard.c
++++ b/keyboard.c
+@@ -301,6 +301,14 @@
+             }
+         }
+ 
++        /* P25T: Ctrl, Alt, Super and AltGr are one-shot like Shift: they
++         * act on the next key and are then released */
++        if (kb->mods & (Ctrl | Alt | Super | AltGr)) {
++            kb->mods &= ~(Ctrl | Alt | Super | AltGr);
++            zwp_virtual_keyboard_v1_modifiers(kb->vkbd, kb->mods, 0, 0, 0);
++            unlatch_shift = true; /* redraw the whole layout below */
++        }
++
+         if (kb->compose >= 2) {
+             kb->compose = 0;
+             kbd_switch_layout(kb, kb->last_abc_layout, kb->last_abc_index);

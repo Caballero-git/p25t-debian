@@ -27,7 +27,9 @@
 #   recommended.txt lists, if wanted), without Recommends, from
 #   deb.debian.org;
 #   the kernel modules and Wi-Fi firmware of build/kernel-pack/;
-#   debian/common/setup.sh, then debian/<DESKTOP>/setup.sh, run inside it.
+#   debian/common/setup.sh, then debian/<DESKTOP>/setup.sh, run inside it;
+#   build/wvkbd/wvkbd-p25t, the on-screen keyboard, if tools/build_wvkbd.sh
+#   was run (debian/sway/setup.sh installs it; optional).
 # under_test.txt, alternatives.txt and discarded.txt are never installed.
 #
 # Needs: tools/pack_kernel.sh done; 6 GB free; the packages
@@ -81,6 +83,14 @@ done
 [ -f "$KP/files.sha256" ] || die "no kernel in $KP - run tools/pack_kernel.sh first"
 ( cd "$KP" && sha256sum -c --quiet files.sha256 ) || die "the files in $KP do not match files.sha256"
 REL=$(cat "$KP/release.txt")
+WVKBD="$REPO/build/wvkbd/wvkbd-p25t"
+if [ -f "$WVKBD" ]; then
+    ( cd "$REPO/build/wvkbd" && sha256sum -c --quiet wvkbd-p25t.sha256 ) \
+        || die "$WVKBD does not match wvkbd-p25t.sha256 - build it again: tools/build_wvkbd.sh"
+    WVKBD_SAY="built, goes onto the card"
+else
+    WVKBD_SAY="not built (optional: tools/build_wvkbd.sh)"
+fi
 missing=""
 for t in mmdebstrap arch-test gpg curl update-binfmts; do command -v "$t" > /dev/null || missing="$missing $t"; done
 [ -f /usr/share/keyrings/debian-archive-keyring.gpg ] || missing="$missing debian-archive-keyring"
@@ -92,6 +102,7 @@ mkdir -p "$REPO/build"
 FREE_KB=$(df -Pk "$REPO/build" | awk 'NR == 2 {print $4}')
 [ "$FREE_KB" -gt 6000000 ] || die "need at least 6 GB free in $REPO/build"
 echo "kernel $REL, arm64 emulation active, $((FREE_KB / 1024 / 1024)) GB free"
+echo "on-screen keyboard wvkbd-p25t: $WVKBD_SAY"
 
 # --- questions ---------------------------------------------------------------
 ask() {   # ask VAR "question" "default"
@@ -252,6 +263,11 @@ B="$R/root/p25t-build"
 mkdir -p "$B"
 cp -r "$D/common" "$B/common"
 cp -r "$D/$DESKTOP" "$B/$DESKTOP"
+# programs built on the PC for the card (the desktop's setup.sh decides)
+if [ -f "$WVKBD" ]; then
+    mkdir -p "$B/built"
+    install -m 755 "$WVKBD" "$B/built/wvkbd-p25t"
+fi
 {
     printf 'P25T_USER=%q\n' "$TUSER"
     printf 'P25T_HOST=%q\n' "$THOST"
@@ -308,6 +324,7 @@ N=$(chroot "$R" dpkg-query -W -f='${Package}\n' | wc -l)
     echo "SSH key: $([ -n "$SSHKEY" ] && echo yes || echo no)"
     echo "time zone: $TZONE, language: $TLANG, keyboard: $KLAYOUT"
     echo "recommended programs: $([ -n "$RECOMMENDED" ] && echo yes || echo "no (minimal system)")"
+    echo "on-screen keyboard wvkbd-p25t: $([ -x "$R/usr/local/bin/wvkbd-p25t" ] && echo installed || echo no)"
     echo "kernel modules: $REL"
     echo "packages installed: $N"
     echo "size: $(du -sh "$R" | cut -f1)"

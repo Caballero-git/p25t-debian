@@ -3,9 +3,11 @@
 # debian/sway/setup.sh - the sway desktop. Runs INSIDE the new Debian
 # (chroot), started by tools/build_debian.sh after debian/common/setup.sh.
 #
-# Input in /root/p25t-build/: answers (P25T_USER, ...) and sway/config/,
-# this folder's config/, which becomes the user's ~/.config: sway (config,
-# bar, rotation, brightness, power key and idle, autostart), foot, fuzzel,
+# Input in /root/p25t-build/: answers (P25T_USER, ...), built/ (programs
+# built on the PC: wvkbd-p25t, if tools/build_wvkbd.sh was run) and
+# sway/config/, this folder's config/, which becomes the user's ~/.config:
+# sway (config, bar, rotation, on-screen keyboard, brightness, power key
+# and idle, autostart), foot, fuzzel,
 # GTK dark theme, zathura, mako (notifications), mc and ranger (Enter opens
 # files with xdg-open in sway), mimeapps.list (xdg-open defaults).
 #
@@ -68,6 +70,14 @@ add_default org.qutebrowser.qutebrowser.desktop text/html application/xhtml+xml 
 add_default mpv.desktop audio/mpeg audio/flac audio/x-flac audio/ogg audio/x-wav \
     audio/mp4 audio/x-mpegurl video/mp4 video/x-matroska video/webm
 chown "$U:$U" "$M"
+
+echo "--- on-screen keyboard"
+if [ -f "$B/built/wvkbd-p25t" ]; then
+    install -m 755 "$B/built/wvkbd-p25t" /usr/local/bin/wvkbd-p25t
+    echo "wvkbd-p25t installed in /usr/local/bin (touch.sh uses it)"
+else
+    echo "wvkbd-p25t not built (tools/build_wvkbd.sh): touch.sh uses Debian's wvkbd-mobintl if installed"
+fi
 
 echo "--- sway starts after the login on tty1"
 [ -f "$H/.profile" ] || install -m 644 -o "$U" -g "$U" /etc/skel/.profile "$H/.profile"

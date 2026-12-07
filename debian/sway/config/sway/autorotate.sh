@@ -11,7 +11,8 @@
 #
 # The orientation comes from iio-sensor-proxy (monitor-sensor). Its names
 # follow debian/files/61-p25t-sensor.hwdb: "normal" is landscape as the
-# console reads. Touch follows the output transform by itself (sway).
+# console reads. Touch follows the output transform by itself (sway);
+# the swipe gestures (touch.sh) are restarted after each turn.
 set -u
 OUT=DSI-1
 RUN=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/p25t-autorotate
@@ -46,6 +47,9 @@ apply() {
     local t
     t=$(transform_for "$1") || return 0
     swaymsg -q output "$OUT" transform "$t"
+    # the swipe gestures read the orientation only when they start
+    [ -x "$HOME/.config/sway/touch.sh" ] && "$HOME/.config/sway/touch.sh" rotate
+    return 0
 }
 
 case "${1:-}" in

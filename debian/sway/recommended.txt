@@ -15,6 +15,12 @@
 # 2026-12-06: Emacs (pgtk) with EPUB in nov.el; ranger and mc open
 # pictures, music, .m3u lists, PDF, EPUB and text with the programs
 # below; ranger's :bulkrename works (vidir, moreutils).
+# 2026-12-07: on-screen keyboard: swipe up from the bottom edge shows it,
+# swipe down from the top edge hides it, also after turning the tablet
+# (touch.sh).
+# Debian's wvkbd-mobintl worked; the P25T's own wvkbd-p25t
+# (tools/build_wvkbd.sh) is used when built. wvkbd also brings the
+# libraries wvkbd-p25t needs.
 zathura                 # PDF viewer (keys like vi; config in ~/.config/zathura)
 zathura-pdf-poppler     # zathura's PDF support
 qutebrowser             # web browser driven by the keyboard (Qt 6)
@@ -30,3 +36,5 @@ libnotify-bin           # notify-send: send a notification from a script or the 
 emacs-pgtk              # Emacs for Wayland (EPUB books open here, in nov.el)
 fonts-liberation2       # Liberation fonts (Times, Arial, Courier shapes) for books and documents
 libfile-mimeinfo-perl   # file types by content for xdg-open (.m3u lists open in mpv)
+wvkbd                   # on-screen keyboard (Debian's wvkbd-mobintl; wvkbd-p25t replaces it when built)
+lisgd                   # touch gestures from the screen edges (show / hide the on-screen keyboard)

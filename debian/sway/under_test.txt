@@ -12,9 +12,6 @@ librsvg2-common         # SVG icons in GTK programs
 zathura-djvu            # zathura's DjVu support (installed 2026-12-06; no DjVu file tried yet)
 # Databases
 sqlitebrowser           # SQLite databases, graphical
-# Touch
-wvkbd                   # on-screen keyboard (not set up yet)
-lisgd                   # touch gestures from the screen edges (not set up yet)
 # GPU check and benchmark
 mesa-utils              # GPU information (eglinfo)
 glmark2-es2-wayland     # GPU benchmark
