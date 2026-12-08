@@ -4,7 +4,7 @@
 # camera works and what the USB-C port does. Also called set-role (the
 # same command).
 #
-#   set-dtb                  show both settings (also: set-dtb status)
+#   set-dtb                  show both settings, now and at the next boot
 #   set-dtb rear | front     the camera: rear (GC5035) or front (GC02M2);
 #                            the SoC has one camera input, so one at a time
 #   set-dtb host | device    USB-C as a host: a keyboard, mouse or stick on
@@ -27,9 +27,14 @@
 #   front   host    rk3566-teclast-p25t-front-usbhost.dtb
 # A change copies one over the active file, compares the copy, and
 # updates and checks CARD-SHA256SUMS. It needs root and asks sudo itself:
-# run it as the user.
+# run it as the user. "set-dtb status" (or just "set-dtb") also shows what
+# the RUNNING system started with, read from its device tree: USB-C host
+# when usb@fcc00000 has dr_mode "host" (patch 0007), the front camera
+# when i2c2 has camera-sensor@10, the GC02M2 (patch 0030; the rear GC5035
+# is camera-sensor@37).
 set -euo pipefail
 BOOT=${BOOT:-/boot/firmware}            # overridable only for testing
+DT=${DT:-/proc/device-tree}             # the same
 ACTIVE=$BOOT/rk3566-teclast-p25t.dtb
 SUMS=$BOOT/CARD-SHA256SUMS
 die() { echo "set-dtb: $*" >&2; exit 1; }
@@ -57,7 +62,21 @@ current() {
     return 1
 }
 
+# what the running system started with: sets RCAM and RUSB, or fails
+running() {
+    local m
+    [ -r "$DT/usb@fcc00000/dr_mode" ] || return 1
+    m=$(tr -d '\0' < "$DT/usb@fcc00000/dr_mode")
+    if [ "$m" = host ]; then RUSB=host; else RUSB=normal; fi
+    if [ -d "$DT/i2c@fe5b0000/camera-sensor@10" ]; then RCAM=front; else RCAM=rear; fi
+}
+
 status() {
+    if running; then
+        echo "now:       camera $RCAM, USB-C $(role "$RUSB")"
+    else
+        echo "now:       unknown - cannot read $DT"
+    fi
     if current; then
         echo "next boot: camera $CAM, USB-C $(role "$USB") ($(variant "$CAM" "$USB"))"
     else
@@ -107,14 +126,24 @@ SRC=$BOOT/$(variant "$NEWCAM" "$NEWUSB")
 [ -f "$SRC" ] || die "$(basename "$SRC") is not on the card"
 
 if [ "$NEWCAM:$NEWUSB" = "$CAM:$USB" ]; then
-    echo "already set: camera $CAM, USB-C $(role "$USB") - nothing to do"
+    echo "already set for the next boot: camera $CAM, USB-C $(role "$USB") - nothing to do"
+    if running && [ "$RCAM:$RUSB" != "$CAM:$USB" ]; then
+        echo "(running now: camera $RCAM, USB-C $(role "$RUSB"); reboot to switch: sudo reboot)"
+    fi
     exit 0
 fi
 cp "$SRC" "$ACTIVE"
 sync
 cmp -s "$SRC" "$ACTIVE" || die "$ACTIVE differs from $SRC after copying - CARD-SHA256SUMS not touched"
 sums_update
-echo "next boot: camera $NEWCAM, USB-C $(role "$NEWUSB") (now: camera $CAM, USB-C $(role "$USB")). Reboot with: sudo reboot"
-[ "$NEWUSB" = host ] && [ "$USB" != host ] &&
+echo "next boot: camera $NEWCAM, USB-C $(role "$NEWUSB") (it was: camera $CAM, USB-C $(role "$USB"))"
+if ! running; then
+    echo "Reboot with: sudo reboot"
+elif [ "$RCAM:$RUSB" = "$NEWCAM:$NEWUSB" ]; then
+    echo "now:       the same - the running system already has it, no reboot needed"
+else
+    echo "now:       camera $RCAM, USB-C $(role "$RUSB") until the reboot: sudo reboot"
+fi
+[ "$NEWUSB" = host ] && [ "${RUSB:-$USB}" != host ] &&
     echo "Note: as a host the USB-C port powers the attached device; the tablet does not charge."
 exit 0

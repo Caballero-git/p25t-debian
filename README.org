@@ -247,7 +247,7 @@ Debian leaves them out for normal users).
 Commands of the card (in =/usr/local/bin=):
 | Command                               | What                                                          |
 |---------------------------------------+---------------------------------------------------------------|
-| =set-dtb= (also =set-role=)           | camera (=rear=, =front=) and USB-C role (=host=, =device=) for the next boot; alone it shows both |
+| =set-dtb= (also =set-role=)           | camera (=rear=, =front=) and USB-C role (=host=, =device=) for the next boot; alone it shows both, now and at the next boot |
 | =cam-snap=, =rear-snap=, =front-snap= | take a PNG photo                                              |
 What the card does by itself:
 - Volume keys and headphone jack: the keys change the volume, the
