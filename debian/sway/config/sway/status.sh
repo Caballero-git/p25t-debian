@@ -9,21 +9,37 @@
 #
 # Fields, left to right:
 #   kb es | rot lock | bl 32% | vol 70% | wifi <SSID> -55dBm | bat 85% chg | date time
-# "rot lock" only appears while the rotation is locked (Super+o).
+# "kb .." only appears while a keyboard is switched away from its first
+# layout, "rot lock" only while the rotation is locked (Super+o).
 # A line written to $XDG_RUNTIME_DIR/p25t-status.fifo refreshes at once
 # (brightness.sh and autorotate.sh do it).
 # Only reads files in /sys and asks sway, iw and amixer: cheap.
 set -u
 RUN=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+SSID_MAX=12     # a longer Wi-Fi name shows only its last 12 characters
+                # (MYHOME_Router_12345 -> Router_12345): in portrait the bar
+                # is short and cuts its left end (the "kb" field) first
 
-# the active layout's code from the list in /etc/default/keyboard
-# (XKBLAYOUT="es,us": index 0 -> es, 1 -> us)
+# Keyboard layout, shown only while a keyboard is switched away from its
+# own first layout (both Shift keys with grp:shifts_toggle): "kb es" when
+# a us keyboard types Spanish, "kb us" when an es keyboard types US.
+# Each keyboard may have its own layouts (input "<identifier>" rules in
+# ~/.config/sway/keyboard); sway switches the keyboards with the same
+# layouts together. The on-screen keyboard (wvkbd) sends its own key map
+# and never switches. Layout names come from sway: "English (US)" -> us,
+# "Spanish" -> es, others -> their first word.
 kb() {
-    local i layouts
-    i=$(swaymsg -t get_inputs 2>/dev/null | grep -m1 '"xkb_active_layout_index"' | tr -dc '0-9')
-    layouts=$(sed -n 's/^XKBLAYOUT="\(.*\)"/\1/p' /etc/default/keyboard 2>/dev/null)
-    IFS=, read -r -a layouts <<< "$layouts"
-    echo "kb ${layouts[${i:-0}]:-?}"
+    swaymsg -t get_inputs 2>/dev/null | awk -F': ' '
+        /"identifier"/ { i = 0; n = "" }
+        /"xkb_active_layout_index"/ { i = $2 + 0 }
+        /"xkb_active_layout_name"/ { n = $2; gsub(/^"|",?$/, "", n) }
+        i > 0 && n != "" {
+            if (n == "English (US)") c = "us"; else if (n == "Spanish") c = "es"
+            else { c = tolower(n); sub(/[ (].*/, "", c) }
+            if (!(c in seen)) { seen[c] = 1; out = out (out == "" ? "" : "/") c }
+            i = 0
+        }
+        END { if (out != "") print "kb " out }'
 }
 
 rot() {
@@ -54,6 +70,7 @@ wifi() {
     esac
     ssid=$(printf '%s\n' "$a" | sed -n 's/^[[:space:]]*SSID: //p')
     sig=$(printf '%s\n' "$a" | sed -n 's/^[[:space:]]*signal: \(-*[0-9]*\).*/\1/p')
+    [ "${#ssid}" -le "$SSID_MAX" ] || ssid=${ssid: -$SSID_MAX}   # the space before - is needed
     echo "wifi ${ssid:-?} ${sig:-?}dBm"
 }
 
