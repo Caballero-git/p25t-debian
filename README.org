@@ -151,8 +151,10 @@ script explains itself in its header.
    - user name and password on the tablet, and the host name (=p25t=);
    - the Wi-Fi network and its password (optional; empty = none);
    - an SSH public key for logins from the PC (optional);
-   - time zone, language and keyboard: it prints the PC's values and
-     asks whether to use them, or asks for each;
+   - time zone, language, formats (dates, money... if the PC sets them
+     apart from the language) and keyboard: it prints the PC's values
+     and asks whether to use them, or asks for each. Two layouts, e.g.
+     =us,es= with the option =grp:shifts_toggle=: see "On the tablet";
    - whether to add the recommended programs of =recommended.txt= (see
      "Programs" below): Enter or "y" gives a fully working system, "n"
      the minimal one.
@@ -267,6 +269,12 @@ Other things to do on the tablet:
   wpa_passphrase <SSID> | grep -v '#' | sudo tee -a /etc/wpa_supplicant/wpa_supplicant-wlan0.conf
   sudo systemctl restart wpa_supplicant@wlan0
   #+end_example
+- Two keyboard layouts (built with e.g. =us,es= and =grp:shifts_toggle=):
+  in sway both Shift keys together switch them (the bar shows =kb us= /
+  =kb es=); on the text consoles (tty2-tty6) Left Shift, then Right
+  Shift, through =p25t-console-keys.service=. Other switch options
+  (=grp:...=) work in sway; on the text console only if console-setup
+  translates them.
 - On-screen keyboard (sway): =~/.config/sway/touch.sh= starts it with
   sway, hidden; swipe up from the bottom edge shows it, swipe down from
   the top edge hides it, in whichever position the tablet is. Its

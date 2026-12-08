@@ -16,7 +16,8 @@
 #   - user name and password for the tablet, host name
 #   - Wi-Fi network and password (optional: leave the name empty)
 #   - an SSH public key for logins from the PC (optional)
-#   - time zone, language and keyboard: the PC's values, or others
+#   - time zone, language, formats (dates, money...) and keyboard: the
+#     PC's values, or others
 #   - whether to add the recommended programs of debian/*/recommended.txt
 # The passwords are written only into the new system (the user's password
 # as a hash, the Wi-Fi password as the hash wpa_passphrase makes); the
@@ -66,7 +67,10 @@ fi
 # The PC's own language settings would follow into the new system's
 # commands (sudo keeps LANG, LC_*, LANGUAGE): any language the new system
 # has not generated makes perl and apt warn ("Setting locale failed").
-# C.UTF-8 is built in everywhere.
+# C.UTF-8 is built in everywhere. Before that, the formats this session
+# uses apart from the language (LC_TIME=..., LC_MONETARY=...): an ssh login
+# from this PC passes them on to the tablet, which must have them.
+PC_ENV_LC=$(env | grep -E '^LC_[A-Z]+=' | grep -v '^LC_ALL=' | sort | tr '\n' ' ' || true)
 unset LANGUAGE; export LC_ALL=C.UTF-8
 PCUSER_HOME=$(getent passwd "$SUDO_USER" | cut -d: -f6)
 R="$REPO/build/rootfs-$DESKTOP"
@@ -163,15 +167,19 @@ pcval() { sed -n "s/^$1=//p" "$2" 2> /dev/null | tr -d '"' || true; }
 PC_TZ=$(cat /etc/timezone 2> /dev/null || readlink /etc/localtime 2> /dev/null | sed 's|.*/zoneinfo/||' || true)
 PC_LANG=$(pcval LANG /etc/default/locale)
 PC_LANG=${PC_LANG:-en_US.UTF-8}
+# formats apart from the language: this session's, else /etc/default/locale's
+PC_LC=${PC_ENV_LC:-$(grep -E '^LC_[A-Z]+=' /etc/default/locale 2> /dev/null | grep -v '^LC_ALL=' | tr -d '"' | tr '\n' ' ' || true)}
+PC_LC=$(echo $PC_LC)
 PC_LAYOUT=$(pcval XKBLAYOUT /etc/default/keyboard)
 PC_VARIANT=$(pcval XKBVARIANT /etc/default/keyboard)
 PC_OPTIONS=$(pcval XKBOPTIONS /etc/default/keyboard)
 echo "This PC uses:"
 echo "  time zone        ${PC_TZ:-?}"
 echo "  language         $PC_LANG"
+echo "  formats          ${PC_LC:-those of the language}"
 echo "  keyboard layout  ${PC_LAYOUT:-us}   variant '${PC_VARIANT}'   options '${PC_OPTIONS}'"
 ask KEEP "use the same on the tablet? (y/n)" "y"
-TZONE=${PC_TZ:-UTC}; TLANG=$PC_LANG; KLAYOUT=${PC_LAYOUT:-us}; KVARIANT=$PC_VARIANT; KOPTIONS=$PC_OPTIONS
+TZONE=${PC_TZ:-UTC}; TLANG=$PC_LANG; TLC=$PC_LC; KLAYOUT=${PC_LAYOUT:-us}; KVARIANT=$PC_VARIANT; KOPTIONS=$PC_OPTIONS
 case "$KEEP" in
     y|Y|yes) ;;
     *)
@@ -184,9 +192,23 @@ case "$KEEP" in
             [ ! -f /usr/share/i18n/SUPPORTED ] || grep -q "^$TLANG " /usr/share/i18n/SUPPORTED && break
             echo "  unknown language (see /usr/share/i18n/SUPPORTED) - again"
         done
-        ask KLAYOUT "keyboard layout(s), e.g. es, us, es,us" "$KLAYOUT"
+        while true; do
+            ask TLC "formats apart from the language, e.g. LC_TIME=en_DK.UTF-8 LC_MONETARY=en_IE.UTF-8 (- for none)" "${TLC:--}"
+            [ "$TLC" = - ] && { TLC=""; break; }
+            bad=""
+            for v in $TLC; do
+                case "$v" in
+                    LC_ALL=*) bad="$bad $v" ;;
+                    LC_[A-Z]*=*) [ ! -f /usr/share/i18n/SUPPORTED ] || grep -q "^${v#*=} " /usr/share/i18n/SUPPORTED || bad="$bad $v" ;;
+                    *) bad="$bad $v" ;;
+                esac
+            done
+            [ -z "$bad" ] && break
+            echo "  not understood:$bad (LC_<NAME>=<language>, see /usr/share/i18n/SUPPORTED) - again"
+        done
+        ask KLAYOUT "keyboard layout(s), e.g. es, us, us,es" "$KLAYOUT"
         ask KVARIANT "keyboard variant(s), usually empty" "$KVARIANT"
-        ask KOPTIONS "keyboard options, e.g. grp:alt_shift_toggle (switches layouts)" "$KOPTIONS"
+        ask KOPTIONS "keyboard options, e.g. grp:shifts_toggle (both Shift keys switch two layouts)" "$KOPTIONS"
         ;;
 esac
 echo
@@ -212,6 +234,7 @@ echo "  host name   $THOST"
 if [ -n "$WSSID" ]; then echo "  Wi-Fi       $WSSID (password set)"; else echo "  Wi-Fi       none"; fi
 echo "  SSH key     ${SSHKEY:-none}"
 echo "  time zone   $TZONE;  language $TLANG"
+echo "  formats     ${TLC:-those of the language}"
 echo "  keyboard    $KLAYOUT  variant '$KVARIANT'  options '$KOPTIONS'"
 echo "  packages    $NPKG listed$([ -n "$RECOMMENDED" ] && echo ", with the recommended programs" || echo " (minimal system)")"
 echo "  kernel      $REL"
@@ -273,6 +296,7 @@ fi
     printf 'P25T_HOST=%q\n' "$THOST"
     printf 'P25T_TZ=%q\n' "$TZONE"
     printf 'P25T_LANG=%q\n' "$TLANG"
+    printf 'P25T_LC=%q\n' "$TLC"
     printf 'P25T_XKBLAYOUT=%q\n' "$KLAYOUT"
     printf 'P25T_XKBVARIANT=%q\n' "$KVARIANT"
     printf 'P25T_XKBOPTIONS=%q\n' "$KOPTIONS"

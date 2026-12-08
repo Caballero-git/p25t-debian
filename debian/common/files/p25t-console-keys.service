@@ -1,0 +1,18 @@
+# /etc/systemd/system/p25t-console-keys.service - P25T card (repo:
+# debian/common/files/), installed and enabled by debian/common/setup.sh
+# with p25t-shifts.inc. Adds that file to the text console's key map after
+# console-setup has loaded it: Left Shift, then Right Shift switches the
+# two layouts of /etc/default/keyboard. A "setupcon" by hand drops the
+# addition until the next boot, or until:
+#     sudo systemctl restart p25t-console-keys
+[Unit]
+Description=P25T: Left Shift + Right Shift switches the console layout
+After=keyboard-setup.service console-setup.service
+ConditionPathExists=/etc/console-setup/p25t-shifts.inc
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/loadkeys /etc/console-setup/p25t-shifts.inc
+
+[Install]
+WantedBy=multi-user.target

@@ -6,10 +6,11 @@
 #
 # Input, from the build, in /root/p25t-build/ (removed afterwards):
 #   answers       shell variables: P25T_USER, P25T_HOST, P25T_TZ,
-#                 P25T_LANG, P25T_XKBLAYOUT, P25T_XKBVARIANT,
+#                 P25T_LANG, P25T_LC, P25T_XKBLAYOUT, P25T_XKBVARIANT,
 #                 P25T_XKBOPTIONS (what the user answered)
 #   common/files/ 61-p25t-sensor.hwdb, asound.state, cam-snap.sh,
-#                 raw2png.py, set-dtb.sh
+#                 raw2png.py, set-dtb.sh, p25t-shifts.inc,
+#                 p25t-console-keys.service
 #   authorized_keys  only if the user gave an SSH public key
 # Passwords and the Wi-Fi network are not handled here: build_debian.sh
 # sets them at the end, without writing them to any file but the card's.
@@ -91,14 +92,19 @@ echo "--- time zone: $P25T_TZ"
 ln -sf "/usr/share/zoneinfo/$P25T_TZ" /etc/localtime
 echo "$P25T_TZ" > /etc/timezone
 
-echo "--- language: $P25T_LANG (and en_US.UTF-8 as a fallback)"
-for l in "$P25T_LANG" en_US.UTF-8; do
+echo "--- language: $P25T_LANG (and en_US.UTF-8 as a fallback); formats: ${P25T_LC:-those of the language}"
+# P25T_LC: formats apart from the language ("LC_TIME=en_DK.UTF-8 ..."),
+# also so that an ssh login from the PC, which passes them on, finds them
+LCS=()
+for v in ${P25T_LC:-}; do LCS+=("${v#*=}"); done
+for l in "$P25T_LANG" en_US.UTF-8 "${LCS[@]}"; do
     case "$l" in C|C.*|POSIX) continue ;; esac      # built in, nothing to generate
     sed -i "s/^# *\($l .*\)/\1/" /etc/locale.gen
     grep -q "^$l " /etc/locale.gen || { echo "language $l not in /etc/locale.gen"; exit 1; }
 done
 locale-gen
-update-locale LANG="$P25T_LANG"
+# shellcheck disable=SC2086 # P25T_LC: one argument per format
+update-locale LANG="$P25T_LANG" ${P25T_LC:-}
 sed -i 's/^#AcceptEnv/AcceptEnv/' /etc/ssh/sshd_config
 
 echo "--- keyboard: layout $P25T_XKBLAYOUT, variant '${P25T_XKBVARIANT}', options '${P25T_XKBOPTIONS}'"
@@ -112,6 +118,23 @@ XKBVARIANT="$P25T_XKBVARIANT"
 XKBOPTIONS="$P25T_XKBOPTIONS"
 BACKSPACE="guess"
 EOT
+
+# Two layouts switched by both Shift keys (grp:shifts_toggle): sway reads
+# the option itself, but ckbcomp leaves it out of the text console's key
+# map. p25t-shifts.inc adds it there at every boot (Right Shift while Left
+# Shift is held), through p25t-console-keys.service. Only with two layouts:
+# with one, the console's layout-2 columns are empty and the keys would
+# stop typing after the switch.
+case "$P25T_XKBLAYOUT" in
+    *,*)
+        case ",$P25T_XKBOPTIONS," in
+            *,grp:shifts_toggle,*)
+                install -m 644 "$F/p25t-shifts.inc" /etc/console-setup/p25t-shifts.inc
+                install -m 644 "$F/p25t-console-keys.service" /etc/systemd/system/p25t-console-keys.service
+                systemctl enable p25t-console-keys.service
+                echo "text console: Left Shift, then Right Shift switches the layouts" ;;
+        esac ;;
+esac
 
 echo "--- console font: Terminus 10x20 (fits the 800x1280 screen)"
 sed -i 's/^FONTFACE=.*/FONTFACE="Terminus"/; s/^FONTSIZE=.*/FONTSIZE="10x20"/; s/^CODESET=.*/CODESET="Lat15"/' /etc/default/console-setup
