@@ -13,6 +13,14 @@
 # follow debian/files/61-p25t-sensor.hwdb: "normal" is landscape as the
 # console reads. Touch follows the output transform by itself (sway);
 # the swipe gestures (touch.sh) are restarted after each turn.
+#
+# Optional, a background fixed to the glass (it does not turn with the
+# screen): one image per position in ~/.config/sway/, named after the
+# transform: bg-90 (landscape as sway starts: the image as it is), bg-270
+# (the same rotated 180 degrees), bg-0 (rotated 90 degrees clockwise),
+# bg-180 (rotated 90 degrees counter-clockwise), .jpg or .png. For a
+# 1280 x 800 image the rotated copies are 800 x 1280: each fills its
+# screen exactly. Without these files the background is not touched.
 set -u
 OUT=DSI-1
 RUN=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/p25t-autorotate
@@ -44,9 +52,12 @@ bar_refresh() {
 }
 
 apply() {
-    local t
+    local t f
     t=$(transform_for "$1") || return 0
     swaymsg -q output "$OUT" transform "$t"
+    for f in "$HOME/.config/sway/bg-$t.jpg" "$HOME/.config/sway/bg-$t.png"; do
+        if [ -f "$f" ]; then swaymsg -q output "$OUT" bg "$f" fill; break; fi
+    done
     # the swipe gestures read the orientation only when they start
     [ -x "$HOME/.config/sway/touch.sh" ] && "$HOME/.config/sway/touch.sh" rotate
     return 0
